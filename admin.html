@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://apis.google.com 'sha256-QDspF0ExO1QoWgfLA91flKccvYvsXYMBD6RQqfFqqP4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://www.google.com https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://www.google.com https://*.firebaseapp.com; frame-src https://www.google.com https://recaptcha.google.com https://*.firebaseapp.com https://apis.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%230d1631%27/%3E%3Cpath d=%27M27 25a10 10 0 1 1-6-15 8 8 0 1 0 6 15z%27 fill=%27%23f4d38a%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة المنظّمين — التسجيلات</title>
+<meta name="claude:search" content="Organiser dashboard for a 5K race registration site. Shows registrations against a 300-place cap, T-shirt size and contact-method breakdowns, and a searchable table of runners with bib numbers, names, phones, contact method and sizes, with CSV export and copy for Excel. Arabic, right-to-left, navy and gold.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@700&display=swap">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--night:#0d1631;--sand:#f6f1e7;--paper:#fffdf8;--ink:#141a2e;--soft:#5b6072;--gold:#e0a43c;--gold2:#f4d38a;--goldd:#9a6714;--line:#e6dccb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.6 "Readex Pro",Tahoma,sans-serif}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.2}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;font:500 15px "Readex Pro",sans-serif;cursor:pointer;color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a1c05}
+.btn.dark{background:var(--night);border-color:var(--night);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--night);color:#fff;padding:22px 0}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font:700 28px "Aref Ruqaa",serif;color:var(--gold2)}
+header span{color:#b9c2d9}
+header .r{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+.tag{background:rgba(244,211,138,.15);color:var(--gold2);border-radius:999px;padding:4px 12px;font-size:13px}
+</style>
+<header><div class="wrap"><div><b class="ev-ar">الماراثون الرمضاني</b><br><span>لوحة المنظّمين · التسجيلات</span></div><div class="r"><span class="tag" id="mode"></span><button class="btn" id="out" hidden>تسجيل الخروج</button><a class="btn" href="index.html">صفحة التسجيل</a></div></div></header>
+
+<style>
+.login{max-width:420px;margin:70px auto;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:30px}
+.login h2{font-size:22px;margin-bottom:6px}
+.login p{color:var(--soft);margin:0 0 18px}
+.login label{display:block;font-weight:500;margin:12px 0 6px}
+.login input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:16px "Readex Pro",sans-serif;direction:ltr}
+.login .btn{width:100%;justify-content:center;margin-top:18px;min-height:50px}
+#lerr{color:#b3261e;margin-top:10px;min-height:22px}
+</style>
+<div class="login" id="login" hidden>
+  <h2>دخول المنظّمين</h2>
+  <p>هذه الصفحة للمنظمين فقط.</p>
+  <form id="lform"><button class="btn dark" type="submit"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> دخول بحساب Google</button><div id="lerr"></div></form>
+</div>
+
+<style>
+main{padding:28px 0 60px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi.warn b{color:#b3261e}
+.hl{display:inline-block;background:#fde8e4;color:#8c1d12;border-radius:8px;padding:2px 8px;font-size:13px;white-space:normal;max-width:220px}
+.kd{display:inline-block;background:#fff1cc;color:#6b4a10;border-radius:6px;padding:0 6px;font-size:12px;margin-inline-start:6px}
+td small{color:var(--soft)}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.kpi span{color:var(--soft);font-size:14px}
+.kpi b{display:block;font-size:38px;line-height:1.1;margin-top:6px;color:var(--night);font-variant-numeric:tabular-nums}
+.kpi .bar{height:8px;background:#efe6d4;border-radius:9px;margin-top:12px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:9px;transition:width 1s}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{font-size:17px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:12px;align-items:center;margin-bottom:10px}
+.row .t{height:26px;background:#f3ead8;border-radius:8px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--night);border-radius:8px;transition:width .8s}
+.row b{text-align:start;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 12px}
+.tools input,.tools select{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:15px "Readex Pro",sans-serif;background:#fff}
+.tools input{flex:1;min-width:200px}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px 14px;text-align:start;border-bottom:1px solid #efe6d4;white-space:nowrap}
+th{background:#f3ead8;font-weight:600;position:sticky;top:0;cursor:pointer}
+td.bib{font-weight:700;color:var(--goldd);font-size:16px}
+td.ph{direction:ltr;text-align:right}
+td a{color:var(--night)}
+.sz{display:inline-block;min-width:40px;text-align:center;background:var(--night);color:#fff;border-radius:8px;padding:2px 8px;font-weight:600}
+.empty{text-align:center;color:var(--soft);padding:40px}
+.demo{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff6e3;border:1px dashed var(--gold);border-radius:14px;padding:12px 16px;margin-bottom:16px;color:#6b4a10;font-size:14px}
+#msg{color:var(--goldd);font-size:14px}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="app" hidden><div class="wrap">
+  <div class="demo" id="demo" hidden>وضع المعاينة: البيانات هنا من هذا المتصفح فقط. <button class="btn" id="seed" type="button">أضف ٢٥ تسجيل تجريبي</button><button class="btn" id="clear" type="button">مسح التجريبي</button></div>
+  <div class="kpis">
+    <div class="kpi"><span>المسجلين</span><b id="kReg">0</b><div class="bar"><i id="kBar" style="width:0"></i></div></div>
+    <div class="kpi"><span>المقاعد المتبقية</span><b id="kLeft">300</b></div>
+    <div class="kpi"><span>نسبة الامتلاء</span><b id="kPct">0%</b></div>
+    <div class="kpi"><span>رجال · نساء</span><b id="kGen">0 · 0</b></div>
+    <div class="kpi"><span>أطفال (تحت ١٨)</span><b id="kKid">0</b></div>
+    <div class="kpi warn"><span>عندهم حالة صحية</span><b id="kHealth">0</b></div>
+    <div class="kpi"><span>أعضاء فرق جري</span><b id="kGroup">0</b></div>
+    <div class="kpi"><span>آخر تسجيل</span><b id="kLast" style="font-size:20px;margin-top:14px">—</b></div>
+  </div>
+  <div class="split">
+    <div class="panel"><h3>مقاسات التيشيرت</h3><div id="pSizes"></div></div>
+    <div class="panel"><h3>المدن</h3><div id="pCity"></div><h3 style="margin-top:22px">طريقة التواصل</h3><div id="pContact"></div></div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحث بالاسم أو الجوال أو رقم السباق" aria-label="بحث">
+    <select id="fs" aria-label="تصفية حسب المقاس"><option value="">كل المقاسات</option></select>
+    <select id="fg" aria-label="تصفية حسب الجنس"><option value="">الكل</option><option value="m">رجال</option><option value="f">نساء</option></select>
+    <select id="fh" aria-label="تصفية حسب الحالة الصحية"><option value="">كل الحالات</option><option value="yes">عندهم حالة صحية</option><option value="kid">تحت ١٨ سنة</option></select>
+    <button class="btn gold" id="csv" type="button">تنزيل Excel (CSV)</button>
+    <button class="btn" id="copy" type="button">نسخ الجدول</button>
+    <span id="msg" aria-live="polite"></span>
+  </div>
+  <div class="scroll"><table id="tbl"><thead><tr><th data-k="bib">رقم السباق</th><th data-k="name">الاسم</th><th data-k="gender">الجنس</th><th data-k="dob">العمر</th><th data-k="city">المدينة</th><th data-k="phone">الجوال</th><th data-k="contact">التواصل</th><th data-k="size">المقاس</th><th data-k="health">الصحة</th><th data-k="emName">الطوارئ</th><th data-k="groupName">فريق</th><th data-k="at">وقت التسجيل</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></main>
+
+<script type="module">
+import * as S from "./store.js";
+{
+const C = window.RACE_CONFIG, $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CT = { whatsapp: "واتساب", call: "اتصال" }, GN = { m: "ذكر", f: "أنثى" };
+const SIZES = [...C.sizesAdult, ...C.sizesKid], isKidSize = z => C.sizesKid.includes(z);
+const sizeLbl = z => isKidSize(z) ? "أطفال " + z : z;
+const ageOf = dob => { if (!dob) return ""; const [y, m, d] = dob.split("-").map(Number), rd = new Date(C.raceDayISO); let a = rd.getFullYear() - y; if (rd.getMonth() + 1 < m || (rd.getMonth() + 1 === m && rd.getDate() < d)) a--; return a; };
+document.querySelectorAll(".ev-ar").forEach(e => e.textContent = C.nameAr);
+$("mode").textContent = S.live ? "متصل بقاعدة البيانات" : "وضع المعاينة";
+$("fs").innerHTML += SIZES.map(z => `<option value="${esc(z)}">${esc(sizeLbl(z))}</option>`).join("");
+let all = [], sortK = "bib", sortDir = 1;
+const fmtPhone = p => p ? "0" + String(p).replace(/^966/, "") : "";
+const fmtTime = t => t ? new Date(t).toLocaleString("ar-SA-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }) : "";
+
+function bars(el, entries, total) {
+  el.innerHTML = entries.map(([k, n]) => `<div class="row"><span>${esc(k)}</span><div class="t"><i style="width:${total ? n / total * 100 : 0}%"></i></div><b>${n}</b></div>`).join("");
+}
+function rows() {
+  const q = $("q").value.trim().toLowerCase(), fs = $("fs").value, fg = $("fg").value, fh = $("fh").value;
+  return all.filter(r => (!fs || r.size === fs) && (!fg || r.gender === fg) && (!fh || (fh === "yes" ? r.health === "yes" : ageOf(r.dob) < C.guardianUnder))
+    && (!q || [r.bib, r.name, fmtPhone(r.phone), r.city, r.groupName].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => String(a[sortK] ?? "").localeCompare(String(b[sortK] ?? ""), "ar") * sortDir);
+}
+function render() {
+  const n = all.length, left = Math.max(0, C.capacity - n), pct = Math.round(n / C.capacity * 100);
+  $("kReg").textContent = n; $("kLeft").textContent = left; $("kPct").textContent = pct + "%"; $("kBar").style.width = Math.min(100, pct) + "%";
+  const last = all.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+  $("kLast").textContent = last ? `${last.bib} · ${last.name}` : "—";
+  $("kGen").textContent = all.filter(r => r.gender === "m").length + " · " + all.filter(r => r.gender === "f").length;
+  $("kKid").textContent = all.filter(r => ageOf(r.dob) < C.guardianUnder).length;
+  $("kHealth").textContent = all.filter(r => r.health === "yes").length;
+  $("kGroup").textContent = all.filter(r => r.group === "yes").length;
+  bars($("pSizes"), SIZES.map(z => [sizeLbl(z), all.filter(r => r.size === z).length]), n);
+  const cities = {}; all.forEach(r => cities[r.city || "—"] = (cities[r.city || "—"] || 0) + 1);
+  bars($("pCity"), Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 6), n);
+  bars($("pContact"), Object.entries(CT).map(([k, t]) => [t, all.filter(r => r.contact === k).length]), n);
+  const R = rows();
+  const wa = p => /^9665\d{8}$/.test(p) ? `<a href="https://wa.me/${p}" target="_blank" rel="noopener noreferrer">${esc(fmtPhone(p))}</a>` : esc(fmtPhone(p));
+  $("tb").innerHTML = R.length ? R.map(r => { const a = ageOf(r.dob); return `<tr><td class="bib">${esc(r.bib)}</td><td>${esc(r.name)}</td><td>${esc(GN[r.gender] || "")}</td><td>${esc(a)}${a !== "" && a < C.guardianUnder ? `<span class="kd">${r.guardian ? "بموافقة ولي الأمر" : "قاصر"}</span>` : ""}</td><td>${esc(r.city)}</td><td class="ph">${wa(r.phone)}</td><td>${esc(CT[r.contact] || r.contact)}</td><td><span class="sz">${esc(sizeLbl(r.size))}</span></td><td>${r.health === "yes" ? `<span class="hl">${esc(r.healthNote)}</span>` : "—"}</td><td>${esc(r.emName)}<br><small class="ph">${wa(r.emPhone)}</small></td><td>${r.group === "yes" ? esc(r.groupName) : "—"}</td><td>${esc(fmtTime(r.at))}</td></tr>`; }).join("")
+    : `<tr><td colspan="12" class="empty">لا توجد تسجيلات بعد.</td></tr>`;
+}
+const head = ["رقم السباق", "الاسم الأول", "اسم العائلة", "الجنس", "تاريخ الميلاد", "العمر يوم السباق", "المدينة", "الجوال", "طريقة التواصل", "المقاس", "حالة صحية", "تفاصيل الحالة", "اسم الطوارئ", "جوال الطوارئ", "فريق جري", "موافقة ولي الأمر", "وقت التسجيل"];
+// يمنع حقن معادلات Excel (CSV injection)
+const safe = v => { v = String(v ?? ""); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
+const line = r => [r.bib, r.first || r.name, r.last || "", GN[r.gender] || "", r.dob, ageOf(r.dob), r.city, fmtPhone(r.phone), CT[r.contact] || r.contact, sizeLbl(r.size), r.health === "yes" ? "نعم" : "لا", r.healthNote, r.emName, fmtPhone(r.emPhone), r.group === "yes" ? r.groupName : "لا", r.guardian ? "نعم" : "", fmtTime(r.at)].map(safe);
+$("csv").onclick = () => {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = "\ufeff" + [head, ...rows().map(line)].map(r => r.map(q).join(",")).join("\r\n");
+  try {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "registrations.csv"; document.body.appendChild(a); a.click(); a.remove();
+    $("msg").textContent = "تم التنزيل. لو ما نزل الملف استخدم «نسخ الجدول» والصقه في Excel.";
+  } catch { $("msg").textContent = "التنزيل غير متاح هنا، استخدم «نسخ الجدول»."; }
+};
+$("copy").onclick = async () => {
+  const tsv = [head, ...rows().map(line)].map(r => r.join("\t")).join("\n");
+  try { await navigator.clipboard.writeText(tsv); $("msg").textContent = "تم النسخ. الصقه في Excel مباشرة."; } catch { $("msg").textContent = "ما قدرنا ننسخ."; }
+};
+$("q").oninput = render; $("fs").onchange = render; $("fg").onchange = render; $("fh").onchange = render;
+document.querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : 1; sortK = k; render(); });
+addEventListener("claude:export", e => e.detail.setRows("#tbl", rows().map(r => Object.fromEntries(head.map((h, i) => [h, String(line(r)[i] ?? "")])))));
+
+let started = false;
+function start() {
+  if (started) return; started = true;
+  $("login").hidden = true; $("app").hidden = false;
+  S.watchRegs(d => { all = d; render(); }, () => { $("msg").textContent = "هذا الحساب ما عنده صلاحية قراءة التسجيلات."; });
+}
+if (!S.live) {
+  $("demo").hidden = false;
+  $("seed").onclick = () => { S.demoSeed(25); location.reload(); };
+  $("clear").onclick = () => { S.demoClear(); location.reload(); };
+  start();
+} else {
+  S.onAdmin(u => { if (u) { $("out").hidden = false; start(); } else { $("login").hidden = false; $("app").hidden = true; } });
+  $("lform").onsubmit = async e => {
+    e.preventDefault(); $("lerr").textContent = "";
+    try { await S.signIn(); } catch (err) { $("lerr").textContent = "تعذّر الدخول، حاول مرة ثانية."; }
+  };
+  $("out").onclick = async () => { await S.signOut(); location.reload(); };
+}
+}
+</script>
+</body>
+</html>
