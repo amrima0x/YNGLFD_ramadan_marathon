@@ -78,13 +78,19 @@ export async function lookup(phone) {
 export async function onAdmin(cb) {
   if (!live) { cb({ email: "preview" }); return; }
   const { au, auth } = await init();
+  au.getRedirectResult(auth).catch(() => {});
   au.onAuthStateChanged(auth, u => cb(u));
 }
 export async function signIn() {
   const { au, auth } = await init();
   const p = new au.GoogleAuthProvider();
   p.setCustomParameters({ prompt: "select_account" });
-  return au.signInWithPopup(auth, p);
+  try { return await au.signInWithPopup(auth, p); }
+  catch (e) {
+    // لو المتصفح منع النافذة المنبثقة نكمّل بإعادة التوجيه
+    if (/popup-blocked|operation-not-supported|popup-closed-by-user|cancelled-popup/.test(e.code || "")) return au.signInWithRedirect(auth, p);
+    throw e;
+  }
 }
 export async function signOut() { if (!live) return; const { au, auth } = await init(); return au.signOut(auth); }
 
