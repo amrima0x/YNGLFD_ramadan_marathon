@@ -88,7 +88,7 @@ export async function signIn() {
   try { return await au.signInWithPopup(auth, p); }
   catch (e) {
     // لو المتصفح منع النافذة المنبثقة نكمّل بإعادة التوجيه
-    if (/popup-blocked|operation-not-supported|popup-closed-by-user|cancelled-popup/.test(e.code || "")) return au.signInWithRedirect(auth, p);
+    if (/popup-blocked|operation-not-supported/.test(e.code || "")) return au.signInWithRedirect(auth, p);
     throw e;
   }
 }
