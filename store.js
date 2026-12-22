@@ -106,21 +106,20 @@ export async function watchRegs(cb, onErr) {
   })), onErr);
 }
 
-export const SIZES = [...C.sizesAdult, ...C.sizesKid];
 export function demoSeed(n) {
   const first = ["محمد", "عبدالله", "فهد", "سارة", "نورة", "خالد", "ريم", "سلطان", "هند", "ماجد", "لمى", "عمر"];
   const last = ["الجهني", "الحربي", "الغامدي", "الزهراني", "العنزي", "الشهري", "القرشي", "المطيري"];
   const all = demoAll();
   for (let i = 0; i < n && all.length < C.capacity; i++) {
-    const k = all.length;
+    const k = all.length, age = [9, 12, 15, 19, 24, 28, 31, 35, 40, 46, 52][k % 11];
     all.push({
-      bib: pad(k + 1), first: first[k % first.length], last: last[(k * 7) % last.length], name: first[k % first.length] + " " + last[(k * 7) % last.length],
-      gender: [3, 4, 6, 8, 10].includes(k % first.length) ? "f" : "m", dob: `${1975 + (k * 5) % 40}-0${1 + k % 9}-1${k % 9}`,
-      city: C.cities[(k * 5) % 9] || "أملج",
-      phone: "9665" + String(10000000 + ((k * 7919) % 89999999)).slice(0, 8), contact: ["whatsapp", "call"][k % 2], size: SIZES[(k * 3) % SIZES.length],
-      emName: "ولي أمر " + first[(k + 3) % first.length], emPhone: "9665" + String(20000000 + ((k * 3571) % 79999999)).slice(0, 8),
-      health: k % 7 === 0 ? "yes" : "no", healthNote: k % 7 === 0 ? "ربو خفيف" : "", group: k % 4 === 0 ? "yes" : "no", groupName: k % 4 === 0 ? "ينبع رنرز" : "",
-      guardian: false, at: new Date(Date.now() - (n - i) * 3600e3).toISOString()
+      bib: pad(k + 1), name: first[k % first.length] + " " + last[(k * 7) % last.length],
+      phone: "9665" + String(10000000 + ((k * 7919) % 89999999)).slice(0, 8), contact: ["whatsapp", "call"][k % 2],
+      gender: [3, 4, 6, 8, 10].includes(k % first.length) ? "f" : "m", age, city: C.cities[(k * 5) % 6] || "أملج",
+      size: age < 15 ? C.sizesKid[k % C.sizesKid.length] : C.sizesAdult[(k * 3) % C.sizesAdult.length],
+      emName: "أبو " + first[(k + 3) % first.length], emPhone: "9665" + String(20000000 + ((k * 3571) % 79999999)).slice(0, 8),
+      health: k % 7 === 0 ? "yes" : "no", healthNote: k % 7 === 0 ? "ربو خفيف" : "", guardian: age < 18,
+      at: new Date(Date.now() - (n - i) * 3600e3).toISOString()
     });
   }
   demoSave(all);
